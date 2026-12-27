@@ -413,6 +413,7 @@ function finish() {
   show(
     el('h1', { textContent: 'Sessão concluída' }),
     el('p', { textContent: `${right} acertos em ${answered} respostas. Dias treinados: ${state.days.length}.` }),
+    answered > 0 && el('p', { textContent: `Nota desta sessão: ${Math.round((100 * right) / answered)} de 100 (mínimo 0).` }),
     button('Voltar ao início', home, 'primary'),
   );
 }
