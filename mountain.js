@@ -21,6 +21,25 @@ function climber(x, y) {
   return g;
 }
 
+// Barra 0–100 com a nota de hoje (ou a mais recente).
+function gauge(scores, day) {
+  const last = scores[day] !== undefined ? day : Object.keys(scores).sort().pop();
+  const score = scores[last];
+  const label =
+    last === undefined ? 'Nota: ainda sem nota'
+    : `${last === day ? 'Nota de hoje' : `Última nota (${last.slice(8)}/${last.slice(5, 7)})`}: ${score} de 100`;
+  const g = node('g', {});
+  g.append(
+    node('text', { x: 12, y: 68, class: 'sub' }, label),
+    node('rect', { x: 12, y: 76, width: 200, height: 10, rx: 5, class: 'track' }),
+    node('rect', { x: 12, y: 76, width: 2 * (score ?? 0), height: 10, rx: 5, class: 'fill' }),
+    node('text', { x: 12, y: 99, class: 'scale' }, '0'),
+    node('text', { x: 212, y: 99, class: 'scale end' }, '100'),
+    node('text', { x: 12, y: 114, class: 'scale' }, 'Nota = % de acertos da melhor sessão do dia'),
+  );
+  return g;
+}
+
 export function mountain(days, scores = {}, day) {
   const { mountain: number, steps, streak } = climb(days, day);
   const top = Y0 - STEPS_PER_MOUNTAIN * H;
@@ -57,5 +76,6 @@ export function mountain(days, scores = {}, day) {
     node('text', { x: 12, y: 24, class: 'title' }, `Montanha ${number} · degrau ${n} de ${STEPS_PER_MOUNTAIN}`),
     node('text', { x: 12, y: 44, class: 'sub' }, `Sequência: ${streak} ${streak === 1 ? 'dia' : 'dias'} · Total: ${days.length}`),
   );
+  svg.append(gauge(scores, day));
   return svg;
 }

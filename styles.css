@@ -43,3 +43,7 @@ button.wide { width:100%; margin-top:10px; }
 .mountain .date { fill:var(--lav); font-size:8.5px; text-anchor:middle; }
 .mountain .title { font-size:16px; font-weight:700; }
 .mountain .sub { font-size:13px; }
+.mountain .track { fill:var(--ice); }
+.mountain .fill { fill:#f4b942; }
+.mountain .scale { font-size:10px; }
+.mountain .end { text-anchor:end; }
