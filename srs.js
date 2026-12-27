@@ -20,6 +20,28 @@ export function review(item, correct, day) {
 
 export const emptyState = () => ({ v: 1, items: {}, days: [] });
 
+export const STEPS_PER_MOUNTAIN = 15;
+const MIN_ANSWERS = 10; // abaixo disso a porcentagem não diz nada
+
+// Registra o fim de uma sessão: conta o dia e guarda a maior nota (% de acertos).
+export function finishDay(state, day, right, answered) {
+  if (!answered) return;
+  if (!state.days.includes(day)) state.days.push(day);
+  if (answered < MIN_ANSWERS) return;
+  state.scores ??= {};
+  state.scores[day] = Math.max(state.scores[day] ?? 0, Math.round((100 * right) / answered));
+}
+
+export function climb(days, day) {
+  const sorted = [...new Set(days)].sort();
+  const done = sorted.length;
+  const mountain = Math.max(1, Math.ceil(done / STEPS_PER_MOUNTAIN));
+  const trained = new Set(sorted);
+  let streak = 0;
+  for (let d = trained.has(day) ? day : addDays(day, -1); trained.has(d); d = addDays(d, -1)) streak++;
+  return { mountain, steps: sorted.slice((mountain - 1) * STEPS_PER_MOUNTAIN), streak };
+}
+
 const isObject = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 export function parseBackup(text) {
@@ -27,6 +49,8 @@ export function parseBackup(text) {
   const ok =
     isObject(s) && s.v === 1 && isObject(s.items) &&
     Array.isArray(s.days) && s.days.every((d) => typeof d === 'string' && DAY.test(d)) &&
+    (s.scores === undefined ||
+      (isObject(s.scores) && Object.entries(s.scores).every(([d, n]) => DAY.test(d) && Number.isInteger(n) && n >= 0 && n <= 100))) &&
     Object.values(s.items).every(
       (i) => isObject(i) && Number.isInteger(i.box) && i.box >= 1 && i.box <= INTERVALS.length && DAY.test(i.due),
     );
