@@ -1,0 +1,6 @@
+.DS_Store
+.env
+.claude/
+docs/
+MEMORY.md
+2026-12-27-app-hangul-design.md
