@@ -24,3 +24,22 @@ button.wrong { background:#fbe3e1; border-color:var(--bad); }
 .b1 { background:#fbe3e1; } .b2 { background:#fdeed3; } .b3 { background:#fff8cc; } .b4 { background:#e6f4d7; } .b5 { background:#d2efdd; }
 .notice { background:#fff8cc; border-radius:10px; padding:10px 12px; }
 kbd { border:1px solid var(--lav); border-radius:4px; padding:0 5px; font-size:.8em; }
+button.wide { width:100%; margin-top:10px; }
+.hint { min-height:1.5em; margin:8px 0; }
+.pad { width:min(300px, 100%); aspect-ratio:1; border:2px dashed var(--lav); border-radius:12px; touch-action:none; cursor:crosshair; display:block; margin:0 auto; }
+.guide { width:150px; height:150px; display:block; margin:0 auto; }
+.guide polyline { fill:none; stroke:var(--royal); stroke-width:.06; stroke-linecap:round; stroke-linejoin:round; }
+.guide circle { fill:var(--navy); }
+.guide text { fill:#fff; font-size:.075px; text-anchor:middle; }
+.mountain { width:100%; height:auto; display:block; background:#fff; border-radius:16px; margin:12px 0; }
+.mountain .rock { fill:var(--navy); }
+.mountain .done { fill:#f4b942; }
+.mountain .pole { stroke:var(--navy); stroke-width:3; fill:none; }
+.mountain .flag { fill:#b3261e; }
+.mountain .climber { stroke:#b3261e; stroke-width:3; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+.mountain .climber circle, .mountain .climber .pack { fill:#b3261e; }
+.mountain text { fill:var(--navy); }
+.mountain .score { fill:#fff; font-size:13px; font-weight:700; text-anchor:middle; }
+.mountain .date { fill:var(--lav); font-size:8.5px; text-anchor:middle; }
+.mountain .title { font-size:16px; font-weight:700; }
+.mountain .sub { font-size:13px; }

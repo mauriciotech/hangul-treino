@@ -1,6 +1,6 @@
 // Rede primeiro (pega atualizações); cache como reserva para usar offline.
-const CACHE = 'hangul-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'srs.js', 'exercises.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'hangul-v3';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'data.js', 'srs.js', 'exercises.js', 'strokes.js', 'recognize.js', 'mountain.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
