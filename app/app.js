@@ -4,8 +4,9 @@ import { buildQuestion, info, syllableOf } from './exercises.js';
 import { STROKES } from './strokes.js';
 import { judge } from './recognize.js';
 import { mountain } from './mountain.js';
+import { loadProfiles, storageKey, select, rename } from './profiles.js';
 
-const KEY = 'hangul.v1';
+const PROFILES_KEY = 'hangul.profiles';
 const PHASES = [
   { name: 'Revisão', seconds: 5 * 60, kind: 'revisao' },
   { name: 'Caracteres', seconds: 8 * 60, kind: 'caracteres' },
@@ -19,18 +20,22 @@ const wordIds = Object.keys(wordById);
 const app = document.querySelector('#app');
 
 let notice = '';
+let profiles = loadProfiles(localStorage.getItem(PROFILES_KEY));
 let state = load();
 let session = null;
 let keys = {};
 let atHome = false;
 
+const profileName = () => profiles.names[profiles.current];
+
 function load() {
-  const raw = localStorage.getItem(KEY);
+  const key = storageKey(profiles.current);
+  const raw = localStorage.getItem(key);
   if (!raw) return emptyState();
   try {
     return parseBackup(raw);
   } catch {
-    localStorage.setItem(`${KEY}.corrupt-${Date.now()}`, raw);
+    localStorage.setItem(`${key}.corrupt-${Date.now()}`, raw);
     notice = 'O progresso salvo estava corrompido. Guardei uma cópia e comecei do zero.';
     return emptyState();
   }
@@ -38,7 +43,7 @@ function load() {
 
 function save() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(storageKey(profiles.current), JSON.stringify(state));
   } catch {
     notice = 'Não foi possível salvar o progresso neste aparelho. Exporte um backup.';
   }
@@ -71,6 +76,54 @@ function show(...nodes) {
   app.replaceChildren(...[notice && el('p', { className: 'notice', textContent: notice }), ...nodes].filter(Boolean));
 }
 
+// ---------- perfis ----------
+function saveProfiles(next) {
+  profiles = next;
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+  } catch {
+    notice = 'Não foi possível salvar o perfil neste aparelho.';
+  }
+}
+
+function switchProfile(i) {
+  notice = '';
+  saveProfiles(select(profiles, i));
+  state = load();
+  home();
+}
+
+// Troca a barra de perfis por um campo de nome (nem todo navegador tem prompt()).
+function renameProfile() {
+  const input = el('input', { type: 'text', value: profileName(), maxLength: 20, ariaLabel: 'Nome do perfil' });
+  const form = el('form', { className: 'row profiles' },
+    input,
+    el('button', { type: 'submit', textContent: 'Salvar' }),
+    button('Cancelar', home, 'link'),
+  );
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const next = rename(profiles, profiles.current, input.value);
+    notice = next ? '' : 'Nome vazio ou já usado em outro perfil.';
+    if (next) saveProfiles(next);
+    home();
+  };
+  keys = {};
+  document.querySelector('.profiles').replaceWith(form);
+  input.select();
+}
+
+function profileBar() {
+  return el('div', { className: 'row profiles' },
+    ...profiles.names.map((name, i) => {
+      const b = button(name, () => switchProfile(i), i === profiles.current ? 'active' : '');
+      b.ariaPressed = String(i === profiles.current);
+      return b;
+    }),
+    button('Renomear', renameProfile, 'link'),
+  );
+}
+
 // ---------- início ----------
 function home() {
   flush();
@@ -94,6 +147,7 @@ function home() {
   keys = { Enter: () => startSession(), ' ': () => startSession() };
   show(
     el('h1', { textContent: 'Treino de Hangul' }),
+    profileBar(),
     mountain(state.days, state.scores, day),
     el('p', { textContent: `Itens para revisar hoje: ${due}${state.days.includes(day) ? ' · Hoje já foi ✓' : ''}` }),
     !koVoice() && el('p', { className: 'notice', textContent: 'Sem voz coreana neste aparelho: o app segue só com texto. No Mac: Ajustes → Acessibilidade → Conteúdo Falado → Voz do sistema → Gerenciar vozes → Coreano (Yuna).' }),
@@ -109,7 +163,7 @@ function home() {
 
 function exportFile() {
   const url = URL.createObjectURL(new Blob([JSON.stringify(state)], { type: 'application/json' }));
-  el('a', { href: url, download: `hangul-progresso-${today()}.json` }).click();
+  el('a', { href: url, download: `hangul-progresso-${profileName()}-${today()}.json` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
@@ -119,7 +173,7 @@ async function importFile(event) {
   if (!file) return;
   try {
     const next = parseBackup(await file.text());
-    if (!confirm(`Substituir o progresso atual (${state.days.length} dias) pelo do arquivo (${next.days.length} dias)?`)) return;
+    if (!confirm(`Substituir o progresso de ${profileName()} (${state.days.length} dias) pelo do arquivo (${next.days.length} dias)?`)) return;
     state = next;
     notice = '';
     save();
@@ -411,7 +465,7 @@ function finish() {
   atHome = false;
   keys = { Enter: home, ' ': home };
   show(
-    el('h1', { textContent: 'Sessão concluída' }),
+    el('h1', { textContent: `Sessão concluída — ${profileName()}` }),
     el('p', { textContent: `${right} acertos em ${answered} respostas. Dias treinados: ${state.days.length}.` }),
     answered > 0 && el('p', { textContent: `Nota desta sessão: ${Math.round((100 * right) / answered)} de 100 (mínimo 0).` }),
     button('Voltar ao início', home, 'primary'),
@@ -428,6 +482,7 @@ setInterval(() => {
 
 document.addEventListener('keydown', (e) => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.target instanceof HTMLInputElement) return; // digitando um nome
   const action = keys[e.key.length === 1 ? e.key.toLowerCase() : e.key];
   if (!action) return;
   // Enter ou espaço num botão focado com Tab continua fazendo o papel dele.
